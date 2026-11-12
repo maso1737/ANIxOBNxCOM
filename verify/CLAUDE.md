@@ -4,9 +4,9 @@ Animation Paint の単一HTMLツールを**決定論的に**検証するハー�
 「動くか」ではなく「**毎回まったく同じ絵になるか**」「**重くなっていないか**」を数値で判定する。
 
 源泉仕様は [SPEC_08_VERIFY_HARNESS.md](../SPEC_08_VERIFY_HARNESS.md)。
-`harness/` と `schema/` は正準実装 `LP_motion-graphics/VERIFY_HARNESS/` からの**コピー**
-（スキル `single-html-verify` の配布物と同一）。**ここでは改造しない。**
-挙動を変えたくなったら、まず正準側を直して SPEC_08 の version を上げ、その後コピーし直す。
+**2026-11-12 から、このフォルダの `harness/` と `schema/` が正本**（現場で動いている物）。
+`LP_motion-graphics/VERIFY_HARNESS/` は最初に作った版で、更新は止まっている（中核の 4 ファイルは今も同一）。
+挙動を変えるときは、ここを直して SPEC_08 の version を上げ、スキル `single-html-verify` の `references/` へ写す。
 
 現在の対象は **ANIMATOR / COMPOSER / OBAN BUILDER / ECONTE / LIVE PLATE**（manga-plate は未。SPEC_09 v2 が
 まだ出力そのものを変えている最中なので、承認しなおしが常態化する＝いま張っても得にならない）。

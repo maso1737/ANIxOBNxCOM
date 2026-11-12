@@ -98,7 +98,7 @@
 |---|---|---|
 | `SPEC_01_OBAN_TAKE_RIG` | 大判カメラのTAKE編集（OBANの元仕様） | 実装済（P2 = OBAN BUILDER） |
 | `SPEC_05_OBAN_BUILDER_V2` | OBAN BUILDER V2 拡張 | 実装済 |
-| `SPEC_06_SATSUEI_KIT` | 撮影処理キット（fx共通スキーマ） | 実装済。正準はスキル `satsuei-fx-kit` |
+| `SPEC_06_SATSUEI_KIT` | 撮影処理キット（fx共通スキーマ） | 実装済。正本は composer.html の `#satsuei-core`／移植の手順はスキル `satsuei-fx-kit`／仕様は SPEC_06（本フォルダ） |
 | `SPEC_07_ANIMATOR_OBAN_BRIDGE` | animator⇄OBAN 連番往復 | 実装済（animator は改修ゼロが大原則） |
 | `SPEC_08_VERIFY_HARNESS` | 決定論VRT＋perf予算 | animator / composer / oban / **econte 実装済**（2026-09-03）。manga-plate は**保留**（SPEC_09 v2 進行中のため） |
 | `SPEC_09_MANGA_PLATE` | 漫画ページ＆コマ割り（v1=素材／v2=ページ） | **進行中**（最新 §v2-15・2026-09-02） |
@@ -121,16 +121,17 @@
 | `EXPORT_WEB_SPEC` | スクロールビューアHTML書き出し | 実装済 |
 | `申し送り_MANGA_PLATE_to_OBAN_TEXT.md` | 読み文字の往復 | P0〜P2 済。残っている選択肢だけ書いてある |
 
-スキル（`.claude/skills/` — このフォルダ配下で作業するときだけ有効）:
-`animator-color-palette`（FILLパレット＋Altスポイト） / `animator-ref-overlay`（参照画像＋FRAME下絵） /
-`composer-timeline-kit`（ショートカット登録・座標規約・WA・マーカー・KFコピペ） /
-`floating-panel-kit`（パネル移動・▾最小化・項目スナップ・高さフィット・前面制御） /
-`animator-brush-ops`（右ドラッグでサイズ・PEN/FILL/ERASEのWクリック・FILL長押しで投げ縄・Altスポイト・TAB）。
-いずれも animator/composer の実装が正準。**最終照合 2026-08-10**（実コードと突き合わせ済み）。
-実装を大きく変えたら、対応するスキルの references も同じコミットで直すこと。
+スキル（2026-11-12 に整理・**最終照合 2026-11-12**＝実コードと突き合わせ済み）:
+- このフォルダ専用（`.claude/skills/`・ここで作業するときだけ有効）: `animator-color-palette`（FILL パレット＋Alt スポイト） /
+  `animator-ref-overlay`（参照画像＋FRAME 下絵） / `animator-brush-ops`（右ドラッグ・W クリック・長押し・投げ縄） /
+  `composer-timeline-kit`（COMPOSER 型のタイムライン・再割当キーマップ `SHORTCUT_ACTIONS`）。正本は animator.html / composer.html。
+- 全体で有効（`~/.claude/skills/` へ移した）: `floating-panel-kit`（パネルの動き） / `shortcut-canon`（キーの意味） /
+  `satsuei-fx-kit`（撮影処理・正本は composer.html の `#satsuei-core`） / `single-html-verify`（正本は `verify/`）。
+- 各アプリと `shortcut-canon` のズレ・直す順番は `SPEC_17_INPUT_GRAMMAR.md` の末尾の台帳（スキルには書かない）。
+- 実装を大きく変えたら、対応するスキルの references も直し、`node _Claude/SKILL/sync_skills.mjs`（Projects ルートで）で控えを写す。
 
 > ⚠ **`.claude/` は `.gitignore` 済み＝スキルは git に乗らない。**
-> 2台目PCへは手動コピーが要る（`_Claude/SKILL/` に配布パッケージを置く運用）。
+> 控えは `_Claude/SKILL/ANIxOBNxCOM/`。2台目PCへはそこから手動コピー。置き場のルールは `_Claude/NOTES/skill-authoring.md`。
 
 GitHub: https://github.com/maso1737/ANIxOBNxCOM
 Pages: https://maso1737.github.io/ANIxOBNxCOM/

@@ -4,8 +4,8 @@
 **専用アプリではなく「1つの正準実装＋スキル」**として定義し、必要なアプリに焼き込む。
 `vj-audio-export-kit` / `camera-rig-orbit-capture` と同じ運用。単一HTML・コード複製方針に準拠。
 
-- 正準実装: `satsuei-fx-kit` スキルの `references/satsuei_fx_core.js`（**構文チェック＋スタブスモーク済み**）。
-  P0実装後は `composer.html` 内のコピーが「生きた正準」になる（スキルの references は固定スナップショット）
+- 正本（2026-11-12 確定）: `composer.html` の `<script id="satsuei-core">`（`oban-builder.html` は同じ物でコメントだけ短い）。
+  スキル `satsuei-fx-kit` の `references/satsuei_fx_core.js` は 2026-11-12 に composer から写した抜粋（再移植時は composer を grep）
 - 行番号は変動するため、**統合時は必ずシンボル名で grep** すること（このSPECの行番号は 2026-07-12 時点の目安）
 
 ## 0. 思想（変えないこと）

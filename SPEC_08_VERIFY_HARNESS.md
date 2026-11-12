@@ -1,7 +1,7 @@
 # SPEC_08 — VERIFY HARNESS（単一HTML検証キット）  version: 2
 
 DeepResearch ①〜⑥ を1本の運用に統合した、単一HTMLツール用の自動検証システムの源泉仕様。
-実装の正準は `VERIFY_HARNESS/`、配布はスキル `single-html-verify`（`single-html-verify.skill`）。
+実装の正本は `ANIxOBNxCOM/verify/`（現場で動いている物・2026-11-12 確定。`LP_motion-graphics/VERIFY_HARNESS/` は最初に作った版で更新停止、core は byte 一致）、配布はスキル `single-html-verify`（`single-html-verify.skill`）。
 **仕様を変えるときはまずこのファイルを改訂し、`version` を上げる。**
 
 > **v2（2026-07・現行）**: 「2パス分離・WebGL決定論・エクスポート整合性」を統合。
@@ -106,7 +106,7 @@ Playwright e2e が実機で通っている（3本とも Pass1 6コマすべて 0
 
 要点だけ:
 
-- `harness/` `schema/` は正準 `LP_motion-graphics/VERIFY_HARNESS/` からの**無改造コピー**。
+- `harness/` `schema/` は最初 `LP_motion-graphics/VERIFY_HARNESS/` から**無改造コピー**したもの（2026-11-12 時点で core 4 本は byte 一致。以後は本フォルダが正本）。
 - **撮影対象は画面の見た目ではなく、作業/コンポ解像度そのまま(1:1)で合成した `#harness-shot`。**
   ビューのズームやウィンドウサイズに左右されず、1pxの差がそのまま差分になる。両ツール共通の型。
 - **「保存しない窓」でのみ動く**安全装置つき（フィクスチャが現在の作業を捨てるため）。

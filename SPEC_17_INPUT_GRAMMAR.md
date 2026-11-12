@@ -173,3 +173,65 @@ ANIMATOR は FILL がバケツにも化けるので `.lasso-on` を出し入れ�
 - `SPEC_09_MANGA_PLATE.md` … manga-plate 側（§v2-10）。EDIT ホワイト廃止の判断もここ
 - `ANIMATOR_HANDOVER.md` … ANIMATOR 側の実装経緯
 - `ECONTE_HANDOVER.md` … econte 側の実装経緯（§5-G）。**踏んだ落とし穴もここ**
+
+---
+
+## 5. shortcut-canon とのズレ台帳（2026-11-12 実測）
+
+スキル `shortcut-canon`（全アプリで「キーの意味」をそろえる正準表。並べ替え・選択・取り消し）に対して、
+各アプリが今どこまで合っているかの**作業台帳**。スキルの中に置くとすぐ古くなるので、ここに移した。
+ここを直したら、日付と「済」を書き換える。
+
+正準表の要点（詳細はスキル本体）：`Ctrl+]`／`Ctrl+[` = 1つ上／下へ、`Ctrl+Shift+]`／`[` = 一番上／下へ（`e.key` で判定。`}` `{` も受ける）、
+`Ctrl+↑↓` は別名として残す、`Shift+クリック` = 範囲、`Ctrl+クリック` = 足し引き、`Shift+↑↓` = 選択を広げる、`Esc` = 複数選択を外す、
+`Ctrl+Y` ／ `Ctrl+Shift+Z` = やり直し、並べ替えは取り消し1回分。
+
+### 5-1. マトリクス（✅ 表どおり ／ △ 似ているが違う ／ ✗ 無い・逆）
+
+| | Ctrl+[ ] 並べ替え | Ctrl+↑↓ 並べ替え | Shift+クリック | Ctrl+クリック | Shift+↑↓ | Esc で選択解除 | Ctrl+Y | 並べ替えの取り消し | e.key で判定 |
+|---|---|---|---|---|---|---|---|---|---|
+| **Mindmap**（カテゴリ） | ✅ | ✗ | ✅ 範囲 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **composer**（トラック） | ✗ | ✅ | ✅ 範囲 | ✅ | △ 一番上/下へ**選び直し** | △ キーの選択だけ外れる | ✗ | ✅ | ✗ Ctrl 系が `e.code` |
+| **econte**（カット） | ✗ | ✅ | ✅ 範囲 | ✅ | ✗（↑↓と同じ） | ✗（GRID は Ctrl+D で解除） | ✅ | △ 一番上/下へ（GRID）が何回分にも分かれる | ✅ |
+| **manga-plate**（素材） | ✗ | ✅ | ✅ 範囲 | ✅ | △ 先頭/末尾へ**選び直し** | ✅ | ✅ | ✅ | ✅ |
+| **oban-builder**（素材の重なり） | △ Ctrl なしの `[ ]` で1つずつ | ✗ | ✗ 1つしか選べない | ✗ | ✗ | ✅（1つ） | ✅ | ✅ | ✅ |
+| **animator**（フレーム列／REF） | ✗ | ✗ | △ **足し引き**になっている | ✗ | ✗（↑↓＝前後のコマ） | ✅ フレーム | ✅ | フレーム ✅ ／ REF ✗ | ✅ |
+
+2026-10-30 の表から変わったセルは無し（14件とも未着手のまま）。
+
+### 5-2. 直すこと14件の状況（2026-11-12 実測）
+
+確かめ方は、各行に書いた名前を該当ファイルで grep し、前後を読んで判定した。
+
+| # | ファイル | 直す内容 | 状況 | 確かめ方 |
+|---|---|---|---|---|
+| 1 | composer | `Ctrl+[ ]`・`Ctrl+Shift+[ ]` でトラック並べ替えを足す（↑＝`+1`） | **未** | keydown に `BracketLeft/Right` も `'}'` も無い。`moveTrack` は `Ctrl+↑↓` のところだけ。ディスパッチャは Ctrl 付きの `[` `]` を `ctrlKey` の早期 return で捨てる |
+| 2 | composer | `trackUp/trackDn` の `Shift+↑↓` を「選択を広げる」に | **未** | `SHORTCUT_ACTIONS` の `trackUp`/`trackDn` が今も `label:'選択を上へ（Shift=最上）'`、`run` が `selectTrackStep(±1, e.shiftKey)`（`toEnd`＝選び直し） |
+| 3 | composer | Ctrl 系を `e.key` に・`metaKey`・`Ctrl+Y` | **未** | keydown 先頭が `e.ctrlKey&&e.code==='KeyZ'`（`metaKey` なし）、`KeyC/X/V/A/L/I/D` も `e.code`。`KeyY` は 0 件 |
+| 4 | composer | Esc でトラックの複数選択も外す段 | **未** | `if(e.code==='Escape'){ closeEaseMenu(); kfSelClear(); hideFxHud(); closeSfxModal(); return; }` のまま。トラック選択を外す呼び出しが無い |
+| 5 | econte | `Ctrl+[ ]`・`Ctrl+Shift+[ ]` を足す（上＝`-1`） | **未** | `onKey` に `[` を Ctrl 付きで見る分岐が無い。`Ctrl+↑/↓` は GRID の `moveSelCuts`／STUDIO の `moveCutTo` のみ |
+| 6 | econte | `moveSelCutsEnd` を1回の並べ替え・1回の `pushLog` に | **未** | `moveSelCutsEnd` が今も `while` で `moveSelCuts(d)` を端に着くまで回す（コメントにも「Undoは1手ずつ積まれる」） |
+| 7 | econte | `Shift+↑↓` で選択を広げる・`Esc` で選択解除 | **未** | STUDIO の `↑/↓` は Shift を見ない（`to` を1つ動かすだけ）。Esc は `lassoCancel`／`floatCancel`／`closeFocus` のみ。GRID の解除は今も `Ctrl+D` |
+| 8 | manga-plate | `Ctrl+[ ]`・`Ctrl+Shift+[ ]`、`Shift+↑↓` を「広げる」に | **未** | keydown の `↑↓` は `Ctrl`＝`moveItem(d,shift)`／無修飾＝`stepItemSel(d,shift)`（Shift＝先頭/末尾へ選び直し）のまま。`[` `]` 単押しはページ送り、Ctrl 付きは見ていない |
+| 9 | oban-builder | `Ctrl+[ ]` を正式に・`Ctrl+Shift+[ ]` で最前/最背面 | **未** | keydown が `e.key==='['&&mode==='place'&&sel&&!isText(sel))reorder(sel,-1)`（Ctrl を見ない）。端へ送る版は無い（`reorder(o,dir)` は1つずつ） |
+| 10 | oban-builder | 複数選択（Shift/Ctrl+クリック） | **未** | `let sel=null,…`（1つだけ）のまま。大きな改修なので着手前にユーザー確認 |
+| 11 | animator | フレーム列の `Shift`＝範囲・`Ctrl`＝足し引き | **未** | フレームセルの click が `if(e.shiftKey){ toggleFrameSelection(f.id) }`（足し引き）のまま。手が覚えている操作が変わるので先にユーザー確認 |
+| 12 | animator | REF の並べ替えを取り消しに乗せる・REF パネルで `Ctrl+[ ]` | **未** | `refMoveTo` → `refOrderChanged()` は `renderRefLayer(); buildRefList(); saveRefs(); markMetaDirty();` だけで履歴を積まない。`refSelStep` は ↑↓ の呼び出しのみ |
+| 13 | animator | フレーム列（横）に `Ctrl+←/→` で前後へ | **未** | `ArrowLeft` は `prevFrame`（コマ送り）の登録のみ。Ctrl 付きの ←→ の分岐が無い |
+| 14 | Mindmap（`Gen-EX_Realtime Expression Lab/Mindmap_GEN-EX/extras.js`） | `Ctrl+↑↓` を別名として足す（任意） | **未** | `ArrowUp/ArrowDown` の分岐が `!meta &&` 付き（Ctrl/⌘ 付きは通らない）。`reorderCats`／`stepCat` は在る |
+
+結論：**14件すべて未着手**（2026-10-30 の時点から変化なし）。
+着手順の目安は、小さく安全なものから——3（composer の `e.key` 化と `Ctrl+Y`）→ 6（econte の取り消しの割れ）→ 12（animator REF の取り消し）→
+1・5・8・9（`Ctrl+[ ]` を足す）→ 4・7（Esc）→ 2（Shift+↑↓）→ 11・13・10（手の記憶が変わる／大改修はユーザー確認）→ 14（任意）。
+
+### 5-3. 正準の実装の場所
+
+- Mindmap：`Gen-EX_Realtime Expression Lab/Mindmap_GEN-EX/extras.js`（`reorderCats` / `stepCat`）が最初の本物。
+  `WORLD TO EXPRESSION/Mindmap_GEN-EX/` は**古い写し**で `reorderCats` を持たない（0件を確認）。そちらを正準と取り違えない。
+
+### 5-4. まだ確かめていないこと
+
+- Mac の Chrome / Safari は `⌘+Shift+[ ]` を**タブ切り替え**に使っていて、ページに届かない可能性がある。
+  Windows（ユーザーの本番環境）では問題が出ていない前提。Mac で使うときは実機で確認する。
+- 5-1 のうち、今回 grep で直接確かめたのは 5-2 の行に関わるセル（Ctrl+[ ]、Ctrl+↑↓、Shift+↑↓、Esc、Ctrl+Y、`e.key`）。
+  Shift/Ctrl+クリックと「並べ替えの取り消し」のセルは 2026-10-30 の判定を引き継いでいる（再実測は composer の Shift+クリック範囲選択のみ）。
